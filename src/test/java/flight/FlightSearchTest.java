@@ -9,38 +9,28 @@ import java.time.ZoneId;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.time.format.DateTimeFormatter;
 
-/**
- * JUnit 5 tests for FlightSearch.runFlightSearch.
- * Covers:
- *  - All 11 conditions (boundary-focused)
- *  - "All valid" case with 4 combinations
- *  - Note 7: state must NOT change on validation failure; must commit on success.
- */
 public class FlightSearchTest {
 
     private FlightSearch sut;
     private Clock fixedClock;
     private String TODAY, TOMORROW, DAY_AFTER;
-
-    // Defaults for valid searches (lowercase per spec)
     private static final String DEP  = "mel";
     private static final String DEST = "pvg";
 
     @BeforeEach
     void setUp() {
-        // Fix "today" so date tests are deterministic (2025-10-10)
         fixedClock = Clock.fixed(Instant.parse("2025-10-10T10:00:00Z"), ZoneId.of("UTC"));
         sut = new FlightSearch(fixedClock);
-
-        var fmt = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu");
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/uuuu");
         LocalDate today = LocalDate.now(fixedClock);
         TODAY     = today.format(fmt);
         TOMORROW  = today.plusDays(1).format(fmt);
         DAY_AFTER = today.plusDays(2).format(fmt);
-    }
+}
 
-    // Helper: when invalid, object state must remain untouched
+    // Helper
     private void assertStateUnchanged() {
         assertNull(sut.getDepartureDate());
         assertNull(sut.getReturnDate());
@@ -53,7 +43,7 @@ public class FlightSearchTest {
         assertFalse(sut.isEmergencyRowSeating());
     }
 
-    // Helper: a valid baseline call with params we can tweak
+    // Helper
     private boolean callValidDefault(String cls, boolean emergency, int a, int c, int i) {
         return sut.runFlightSearch(TOMORROW, DEP, emergency, DAY_AFTER, DEST, cls, a, c, i);
     }
@@ -199,3 +189,4 @@ public class FlightSearchTest {
         assertTrue(callValidDefault("business", false, 2, 0, 0));
     }
 }
+
